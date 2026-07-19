@@ -2,7 +2,7 @@ class Config:
 
     SECRET_KEY = "sha256"
 
-    SQLALCHEMY_DATABASE_URI = "sqlite:///database.db"
+    SQLALCHEMY_DATABASE_URI = "mysql+pymysql://root:newpassword@localhost:3306/employee_db"
     SQLALCHEMY_TRACK_MODIFICATION = False
 
     APP_NAME = "Employee Management System"

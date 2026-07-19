@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h3>{{employee.id}}</h3>
+        <h3>{{employee.name}}</h3>
+        <h3>{{employee.email}}</h3>
+        <h3>{{employee.salary}}</h3>
+        <h3>{{employee.department}}</h3>
+    </div>
+    <a href="/employee/list" class="btn btn-primary"> Go Back</a>
+</div>
+{% endblock %}

@@ -24,6 +24,8 @@
                 <th scope="col"> Name </th>
                 <th scope="col"> Department </th>
                 <th scope="col"> Salary </th>
+                <th scope="col"> Email </th>
+                <th scope="col"> Action </th>
             </tr>
         </thead>
         <tbody>
@@ -32,7 +34,14 @@
                 <td> {{emp.name}}</td>
                 <td> {{emp.department}}</td>
                 <td> {{emp.salary}}</td>
+                <td> {{emp.email}}</td>
             </tr>
+
+            <td>
+                <a href="/employee/employeeDetail/{{emp.id}}" class="btn-success"> Detail </a>
+                <a href="/employee/employeeUpdate/{{emp.id}}" class="btn-warning"> Edit </a>
+                <a href="/employee/employeeDelete/{{emp.id}}" class="btn-danger"> Delete </a>
+            </td>
             {% endfor %}
         </tbody>
     </table>
