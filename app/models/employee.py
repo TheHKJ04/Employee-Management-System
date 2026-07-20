@@ -29,5 +29,12 @@ class Employee(db.Model):
         nullable=False
     )
 
+    def update(self, name, email, password, salary, department):
+        self.name = name
+        self.email = email
+        self.password = password
+        self.salary = salary
+        self.department = department
+
     def __repr__(self):
         return f"Employee Name: {self.name}"
