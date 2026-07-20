@@ -17,7 +17,7 @@ class Employee(db.Model):
         nullable=False
     )
     password=db.Column(
-        db.String(100),
+        db.String(255),
         nullable=False
     )
     salary=db.Column(
