@@ -1,8 +1,37 @@
-from flask import Blueprint, request, redirect, url_for,render_template
+from flask import Blueprint, request, redirect, url_for, render_template, abort, current_app
+from sqlalchemy.exc import SQLAlchemyError
 from app.models.employee import Employee
 from app.models import db
 
 employee_bp=Blueprint("employee",__name__)
+
+
+REQUIRED_FIELDS = ("name", "email", "password", "salary", "department")
+
+
+def _parse_employee_form(form):
+    values = {}
+    for field in REQUIRED_FIELDS:
+        value = form.get(field, "").strip()
+        if not value:
+            abort(400, description=f"Missing required field: {field}")
+        values[field] = value
+
+    try:
+        values["salary"] = float(values["salary"])
+    except ValueError:
+        abort(400, description="Salary must be a valid number")
+
+    return values
+
+
+def _commit_or_rollback(action):
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception("Database error while %s", action)
+        abort(500, description=f"Could not {action} due to a database error")
 
 # @employee_bp.route("/employee_home")
 # def employees_list():
@@ -54,18 +83,12 @@ def employee_list():
 def employeeAdd():
 
     if request.method == "POST":
-        employee=Employee(
-            name = request.form["name"],
-            email = request.form["email"],
-            password = request.form["password"],
-            salary = request.form["salary"],
-            department = request.form["department"]
-        )
+        values = _parse_employee_form(request.form)
+        employee=Employee(**values)
 
         db.session.add(employee)
+        _commit_or_rollback("add employee")
 
-        db.session.commit()
-    
         return redirect(url_for("employee.employee_list"))
 
     return render_template("add_employee.html")
@@ -81,16 +104,16 @@ def employeeUpdate(id):
     employee=Employee.query.get_or_404(id)
 
     if request.method == "POST":
-    
-            employee.name = request.form["name"]
-            employee.email = request.form["email"]
-            employee.password = request.form["password"]
-            employee.salary = request.form["salary"]
-            employee.department = request.form["department"]
+        values = _parse_employee_form(request.form)
+        employee.name = values["name"]
+        employee.email = values["email"]
+        employee.password = values["password"]
+        employee.salary = values["salary"]
+        employee.department = values["department"]
 
-            db.session.commit()
-    
-            return redirect(url_for("employee.employee_list"))
+        _commit_or_rollback("update employee")
+
+        return redirect(url_for("employee.employee_list"))
 
     return render_template("update_employee.html",employee=employee)
 
@@ -100,7 +123,7 @@ def employeeDelete(id):
     employee=Employee.query.get_or_404(id)
 
     db.session.delete(employee)
-    db.session.commit()
+    _commit_or_rollback("delete employee")
 
     return redirect(url_for("employee.employee_list"))
 
