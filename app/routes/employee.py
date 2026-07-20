@@ -1,4 +1,5 @@
 from flask import Blueprint, request, redirect, url_for,render_template
+from werkzeug.security import generate_password_hash
 from app.models.employee import Employee
 from app.models import db
 
@@ -57,7 +58,7 @@ def employeeAdd():
         employee=Employee(
             name = request.form["name"],
             email = request.form["email"],
-            password = request.form["password"],
+            password = generate_password_hash(request.form["password"]),
             salary = request.form["salary"],
             department = request.form["department"]
         )
@@ -84,7 +85,7 @@ def employeeUpdate(id):
     
             employee.name = request.form["name"]
             employee.email = request.form["email"]
-            employee.password = request.form["password"]
+            employee.password = generate_password_hash(request.form["password"])
             employee.salary = request.form["salary"]
             employee.department = request.form["department"]
 
