@@ -1,6 +1,7 @@
 from flask import Blueprint, request, redirect, url_for,render_template
 from app.models.employee import Employee
 from app.models import db
+from app.utils import get_employee_form_data
 
 employee_bp=Blueprint("employee",__name__)
 
@@ -54,13 +55,7 @@ def employee_list():
 def employeeAdd():
 
     if request.method == "POST":
-        employee=Employee(
-            name = request.form["name"],
-            email = request.form["email"],
-            password = request.form["password"],
-            salary = request.form["salary"],
-            department = request.form["department"]
-        )
+        employee=Employee(**get_employee_form_data())
 
         db.session.add(employee)
 
@@ -81,12 +76,8 @@ def employeeUpdate(id):
     employee=Employee.query.get_or_404(id)
 
     if request.method == "POST":
-    
-            employee.name = request.form["name"]
-            employee.email = request.form["email"]
-            employee.password = request.form["password"]
-            employee.salary = request.form["salary"]
-            employee.department = request.form["department"]
+
+            employee.update(**get_employee_form_data())
 
             db.session.commit()
     
