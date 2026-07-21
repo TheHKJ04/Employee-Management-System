@@ -1,6 +1,7 @@
-from flask import Blueprint, request, redirect, url_for,render_template
+from flask import Blueprint, request, redirect, url_for, render_template
 from app.models.employee import Employee
 from app.models import db
+from sqlalchemy import desc, asc, or_
 
 employee_bp=Blueprint("employee",__name__)
 
@@ -46,8 +47,93 @@ def register_employee():
 
 @employee_bp.route("/employee/list")
 def employee_list():
-    employees = Employee.query.all()
-    return render_template("employee.html",employees=employees)
+    # Get parameters from request
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 10, type=int)
+    search_query = request.args.get("search", "", type=str)
+    sort_by = request.args.get("sort_by", "name", type=str)
+    sort_order = request.args.get("sort_order", "asc", type=str)
+    department_filter = request.args.get("department", "", type=str)
+    min_salary = request.args.get("min_salary", "", type=str)
+    max_salary = request.args.get("max_salary", "", type=str)
+    
+    # Validate per_page
+    if per_page not in [5, 10]:
+        per_page = 10
+    
+    # Start building query
+    query = Employee.query
+    
+    # Apply search filter
+    if search_query:
+        search_query = f"%{search_query}%"
+        query = query.filter(
+            or_(
+                Employee.name.ilike(search_query),
+                Employee.email.ilike(search_query),
+                Employee.department.ilike(search_query)
+            )
+        )
+    
+    # Apply department filter
+    if department_filter:
+        query = query.filter(Employee.department == department_filter)
+    
+    # Apply salary range filter
+    if min_salary:
+        try:
+            min_salary_val = float(min_salary)
+            query = query.filter(Employee.salary >= min_salary_val)
+        except ValueError:
+            min_salary = ""
+    
+    if max_salary:
+        try:
+            max_salary_val = float(max_salary)
+            query = query.filter(Employee.salary <= max_salary_val)
+        except ValueError:
+            max_salary = ""
+    
+    # Apply sorting
+    if sort_by == "name":
+        order_col = Employee.name
+    elif sort_by == "email":
+        order_col = Employee.email
+    elif sort_by == "department":
+        order_col = Employee.department
+    elif sort_by == "salary":
+        order_col = Employee.salary
+    else:
+        order_col = Employee.name
+    
+    if sort_order == "desc":
+        query = query.order_by(desc(order_col))
+    else:
+        query = query.order_by(asc(order_col))
+    
+    # Apply pagination
+    paginated_employees = query.paginate(page=page, per_page=per_page, error_out=False)
+    
+    # Get all departments for filter dropdown
+    all_departments = db.session.query(Employee.department).distinct().all()
+    departments = [d[0] for d in all_departments if d[0]]
+    
+    context = {
+        "employees": paginated_employees.items,
+        "pagination": paginated_employees,
+        "page": page,
+        "per_page": per_page,
+        "search_query": search_query.strip("%") if search_query else "",
+        "sort_by": sort_by,
+        "sort_order": sort_order,
+        "department_filter": department_filter,
+        "min_salary": min_salary,
+        "max_salary": max_salary,
+        "departments": departments,
+        "total_records": paginated_employees.total
+    }
+    
+    return render_template("employee.html", **context)
 
 
 @employee_bp.route("/employee/add",methods=["POST","GET"])
