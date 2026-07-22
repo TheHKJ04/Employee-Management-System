@@ -13,10 +13,12 @@ from sqlalchemy import inspect
 
 migrate=Migrate()
 
-def create_app():
+def create_app(test_config=None):
     app=Flask(__name__)
 
     app.config.from_object(Config)
+    if test_config:
+        app.config.update(test_config)
 
     db.init_app(app)
 
@@ -38,6 +40,9 @@ def ensure_employee_columns(app):
     inspector = inspect(db.engine)
     columns = {column['name'] for column in inspector.get_columns('employees')}
 
+    if 'password_hash' not in columns:
+        db.session.execute(db.text('ALTER TABLE employees ADD COLUMN password_hash VARCHAR(255) NULL'))
+        db.session.execute(db.text('UPDATE employees SET password_hash = "" WHERE password_hash IS NULL'))
     if 'position' not in columns:
         db.session.execute(db.text('ALTER TABLE employees ADD COLUMN position VARCHAR(100) NULL'))
         db.session.execute(db.text('UPDATE employees SET position = "Employee" WHERE position IS NULL'))
