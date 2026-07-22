@@ -10,4 +10,7 @@ class Config:
     API_KEY = "12341asdasd"
     DEBUG = True
 
+    ADMIN_EMAIL = "admin@ems.com"
+    ADMIN_PASSWORD = "admin123"
+
     

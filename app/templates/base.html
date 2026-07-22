@@ -1,94 +1,49 @@
 <!DOCTYPE html>
-
-<html lang="en"> 
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{url_for('static',filename='css/style.css')}}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <title> Employee Management System</title>
+    <title>Employee Management System</title>
     <style>
-        :root {
-            --primary-color: #0d6efd;
-            --secondary-color: #6c757d;
-            --success-color: #198754;
-            --danger-color: #dc3545;
-        }
-
-        body {
-            background-color: #f8f9fa;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        main {
-            flex: 1;
-        }
-
-        footer {
-            background-color: #212529;
-            color: #fff;
-            text-align: center;
-            padding: 2rem;
-            margin-top: 3rem;
-        }
-
-        .page-title {
-            color: var(--primary-color);
-            font-weight: 600;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-        }
-
-        .card {
-            border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            transition: box-shadow 0.3s ease;
-        }
-
-        .card:hover {
-            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-        }
-
-        .btn-sm {
-            font-weight: 500;
-        }
-
-        .table td, .table th {
-            vertical-align: middle;
-        }
-
-        .badge {
-            font-size: 0.85rem;
-            padding: 0.5rem 0.75rem;
-        }
-
-        .alert {
-            border: none;
-            border-radius: 0.5rem;
-        }
+        :root { --apple-bg: #f5f5f7; --apple-card: #ffffff; --apple-text: #1d1d1f; --apple-muted: #86868b; --apple-blue: #0071e3; }
+        body { background: linear-gradient(135deg, #f5f5f7 0%, #ffffff 100%); color: var(--apple-text); min-height: 100vh; display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        main { flex: 1; }
+        .hero-card { background: linear-gradient(135deg, #111827, #1f2937); color: white; border-radius: 28px; box-shadow: 0 20px 45px rgba(0,0,0,0.12); }
+        .card { border: 0; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); }
+        .btn { border-radius: 999px; padding: 0.7rem 1.1rem; }
+        .table { border-collapse: separate; border-spacing: 0 0.6rem; }
+        .table thead th { border: 0; color: var(--apple-muted); font-weight: 600; }
+        .table tbody tr { background: white; border-radius: 16px; }
+        .table td, .table th { vertical-align: middle; padding: 1rem; }
+        .badge { border-radius: 999px; padding: 0.45rem 0.7rem; }
+        footer { background: #111827; color: #f5f5f7; text-align: center; padding: 2rem; margin-top: 3rem; }
+        .nav-link { color: #111827 !important; font-weight: 500; }
+        .nav-link.active { color: var(--apple-blue) !important; }
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-inactive { background: #fee2e2; color: #b91c1c; }
     </style>
 </head>
-
 <body>
     {% include "navbar.html" %}
-
-    <main class="container-fluid py-4">
-        <h1 class="page-title mb-4">
-            <i class="bi bi-building"></i> Employee Management System
-        </h1>
-        {% block content %}
-        {% endblock %}
+    <main class="container-fluid py-4 px-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
     </main>
-
     <footer>
-        <i class="bi bi-c-circle"></i> Employee Management System - All Rights Reserved
-        <br>
-        Copyright © 2026
+        <i class="bi bi-c-circle"></i> Employee Management System — designed with simplicity and clarity.
     </footer>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-
 </html>

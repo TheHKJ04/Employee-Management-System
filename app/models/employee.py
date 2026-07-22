@@ -1,3 +1,4 @@
+from datetime import date
 from app.models import db
 
 class Employee(db.Model):
@@ -16,10 +17,6 @@ class Employee(db.Model):
         unique=True,
         nullable=False
     )
-    password=db.Column(
-        db.String(100),
-        nullable=False
-    )
     salary=db.Column(
         db.Float,
         nullable=False
@@ -27,6 +24,21 @@ class Employee(db.Model):
     department=db.Column(
         db.String(100),
         nullable=False
+    )
+    position=db.Column(
+        db.String(100),
+        nullable=False,
+        default="Employee"
+    )
+    date_of_joining=db.Column(
+        db.Date,
+        nullable=False,
+        default=date.today
+    )
+    status=db.Column(
+        db.String(20),
+        nullable=False,
+        default="Active"
     )
 
     def __repr__(self):

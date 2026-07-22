@@ -1,115 +1,49 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-<div class="container">
+<div class="container py-4">
     <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow">
-                <div class="card-header bg-warning text-dark">
-                    <h4 class="mb-0">
-                        <i class="bi bi-pencil-square"></i> Update Employee
-                    </h4>
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Update Employee</h4>
                 </div>
-
                 <div class="card-body p-4">
-                    <form action="/employee/employeeUpdate/{{ employee.id }}" method="POST" class="needs-validation" novalidate>
-                        <div class="mb-3">
-                            <label for="name" class="form-label">
-                                <i class="bi bi-person"></i> Full Name
-                            </label>
-                            <input 
-                                type="text" 
-                                class="form-control" 
-                                id="name" 
-                                name="name" 
-                                value="{{ employee.name }}" 
-                                required
-                            >
-                            <div class="invalid-feedback">
-                                Please provide a valid name.
-                            </div>
+                    <form action="/employee/employeeUpdate/{{ employee.id }}" method="POST" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="name" value="{{ employee.name }}" required>
                         </div>
-
-                        <div class="mb-3">
-                            <label for="email" class="form-label">
-                                <i class="bi bi-envelope"></i> Email Address
-                            </label>
-                            <input 
-                                type="email" 
-                                class="form-control" 
-                                id="email" 
-                                name="email" 
-                                value="{{ employee.email }}" 
-                                required
-                            >
-                            <div class="invalid-feedback">
-                                Please provide a valid email.
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" value="{{ employee.email }}" required>
                         </div>
-
-                        <div class="mb-3">
-                            <label for="password" class="form-label">
-                                <i class="bi bi-lock"></i> Password
-                            </label>
-                            <input 
-                                type="password" 
-                                class="form-control" 
-                                id="password" 
-                                name="password" 
-                                value="{{ employee.password }}" 
-                                required
-                            >
-                            <div class="invalid-feedback">
-                                Please provide a password.
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <input type="text" class="form-control" name="department" value="{{ employee.department }}" required>
                         </div>
-
-                        <div class="mb-3">
-                            <label for="department" class="form-label">
-                                <i class="bi bi-diagram-3"></i> Department
-                            </label>
-                            <input 
-                                type="text" 
-                                class="form-control" 
-                                id="department" 
-                                name="department" 
-                                value="{{ employee.department }}" 
-                                required
-                            >
-                            <div class="invalid-feedback">
-                                Please provide a department.
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Position</label>
+                            <input type="text" class="form-control" name="position" value="{{ employee.position }}">
                         </div>
-
-                        <div class="mb-4">
-                            <label for="salary" class="form-label">
-                                <i class="bi bi-currency-rupee"></i> Salary
-                            </label>
-                            <input 
-                                type="number" 
-                                step="0.01"
-                                class="form-control" 
-                                id="salary" 
-                                name="salary" 
-                                value="{{ employee.salary }}" 
-                                required
-                            >
-                            <div class="invalid-feedback">
-                                Please provide a valid salary.
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Joining</label>
+                            <input type="date" class="form-control" name="date_of_joining" value="{{ employee.date_of_joining }}" required>
                         </div>
-
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <button type="submit" class="btn btn-warning">
-                                <i class="bi bi-check-circle"></i> Update
-                            </button>
-                            <button type="reset" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-clockwise"></i> Reset
-                            </button>
-                            <a href="/employee/list" class="btn btn-outline-primary">
-                                <i class="bi bi-arrow-left"></i> Cancel
-                            </a>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" name="status">
+                                <option value="Active" {% if employee.status == 'Active' %}selected{% endif %}>Active</option>
+                                <option value="Inactive" {% if employee.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Salary</label>
+                            <input type="number" step="0.01" class="form-control" name="salary" value="{{ employee.salary }}" required>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end gap-2">
+                            <button type="submit" class="btn btn-success">Update</button>
+                            <a href="/employee/list" class="btn btn-outline-secondary">Cancel</a>
                         </div>
                     </form>
                 </div>
@@ -117,23 +51,4 @@
         </div>
     </div>
 </div>
-
-<script>
-    (function() {
-        'use strict';
-        window.addEventListener('load', function() {
-            var forms = document.querySelectorAll('.needs-validation');
-            Array.prototype.slice.call(forms).forEach(function(form) {
-                form.addEventListener('submit', function(event) {
-                    if (!form.checkValidity()) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                    }
-                    form.classList.add('was-validated');
-                }, false);
-            });
-        }, false);
-    })();
-</script>
-
 {% endblock %}

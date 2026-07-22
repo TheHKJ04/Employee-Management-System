@@ -30,53 +30,38 @@
                 <div class="row">
                     <!-- Search Input -->
                     <div class="col-md-4 mb-3">
-                        <label for="search" class="form-label">Search by Name, Email, or Department</label>
-                        <input 
-                            type="text" 
-                            class="form-control" 
-                            id="search" 
-                            name="search" 
-                            placeholder="e.g., John Doe" 
-                            value="{{ search_query }}"
-                        >
+                        <label for="search" class="form-label">Search</label>
+                        <input type="text" class="form-control" id="search" name="search" placeholder="Search name, email, department, or role" value="{{ search_query }}">
                     </div>
 
-                    <!-- Department Filter -->
-                    <div class="col-md-3 mb-3">
+                    <div class="col-md-2 mb-3">
                         <label for="department" class="form-label">Department</label>
                         <select class="form-select" id="department" name="department">
                             <option value="">All Departments</option>
                             {% for dept in departments %}
-                                <option value="{{ dept }}" {% if department_filter == dept %}selected{% endif %}>
-                                    {{ dept }}
-                                </option>
+                                <option value="{{ dept }}" {% if department_filter == dept %}selected{% endif %}>{{ dept }}</option>
                             {% endfor %}
                         </select>
                     </div>
 
-                    <!-- Salary Range -->
+                    <div class="col-md-2 mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">All Status</option>
+                            {% for status in statuses %}
+                                <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
                     <div class="col-md-2 mb-3">
                         <label for="min_salary" class="form-label">Min Salary</label>
-                        <input 
-                            type="number" 
-                            class="form-control" 
-                            id="min_salary" 
-                            name="min_salary" 
-                            placeholder="0" 
-                            value="{{ min_salary }}"
-                        >
+                        <input type="number" class="form-control" id="min_salary" name="min_salary" placeholder="0" value="{{ min_salary }}">
                     </div>
 
                     <div class="col-md-2 mb-3">
                         <label for="max_salary" class="form-label">Max Salary</label>
-                        <input 
-                            type="number" 
-                            class="form-control" 
-                            id="max_salary" 
-                            name="max_salary" 
-                            placeholder="999999" 
-                            value="{{ max_salary }}"
-                        >
+                        <input type="number" class="form-control" id="max_salary" name="max_salary" placeholder="999999" value="{{ max_salary }}">
                     </div>
                 </div>
 
@@ -85,10 +70,14 @@
                     <div class="col-md-4 mb-3">
                         <label for="sort_by" class="form-label">Sort By</label>
                         <select class="form-select" id="sort_by" name="sort_by">
+                            <option value="id" {% if sort_by == 'id' %}selected{% endif %}>ID</option>
                             <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name</option>
                             <option value="email" {% if sort_by == 'email' %}selected{% endif %}>Email</option>
                             <option value="department" {% if sort_by == 'department' %}selected{% endif %}>Department</option>
                             <option value="salary" {% if sort_by == 'salary' %}selected{% endif %}>Salary</option>
+                            <option value="position" {% if sort_by == 'position' %}selected{% endif %}>Position</option>
+                            <option value="date_of_joining" {% if sort_by == 'date_of_joining' %}selected{% endif %}>Date of Joining</option>
+                            <option value="status" {% if sort_by == 'status' %}selected{% endif %}>Status</option>
                         </select>
                     </div>
 
@@ -145,24 +134,15 @@
                 <table class="table table-hover table-striped mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th scope="col">
-                                <i class="bi bi-hash"></i> ID
-                            </th>
-                            <th scope="col">
-                                Name
-                            </th>
-                            <th scope="col">
-                                Email
-                            </th>
-                            <th scope="col">
-                                Department
-                            </th>
-                            <th scope="col">
-                                Salary
-                            </th>
-                            <th scope="col" class="text-center">
-                                Actions
-                            </th>
+                            <th scope="col"><i class="bi bi-hash"></i> ID</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Department</th>
+                            <th scope="col">Position</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Joined</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col" class="text-center">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -171,28 +151,23 @@
                                 <td>
                                     <span class="badge bg-primary">{{ emp.id }}</span>
                                 </td>
+                                <td><strong>{{ emp.name }}</strong></td>
+                                <td><a href="mailto:{{ emp.email }}">{{ emp.email }}</a></td>
+                                <td><span class="badge bg-info">{{ emp.department }}</span></td>
+                                <td><span class="badge bg-secondary">{{ emp.position }}</span></td>
                                 <td>
-                                    <strong>{{ emp.name }}</strong>
+                                    {% if emp.status == 'Active' %}
+                                        <span class="badge status-active">Active</span>
+                                    {% else %}
+                                        <span class="badge status-inactive">Inactive</span>
+                                    {% endif %}
                                 </td>
-                                <td>
-                                    <a href="mailto:{{ emp.email }}">{{ emp.email }}</a>
-                                </td>
-                                <td>
-                                    <span class="badge bg-info">{{ emp.department }}</span>
-                                </td>
-                                <td>
-                                    <strong class="text-success">₹ {{ "%.2f"|format(emp.salary) }}</strong>
-                                </td>
+                                <td>{{ emp.date_of_joining }}</td>
+                                <td><strong class="text-success">₹ {{ "%.2f"|format(emp.salary) }}</strong></td>
                                 <td class="text-center">
-                                    <a href="/employee/employeeDetail/{{ emp.id }}" class="btn btn-sm btn-info" title="View Details">
-                                        <i class="bi bi-eye"></i> View
-                                    </a>
-                                    <a href="/employee/employeeUpdate/{{ emp.id }}" class="btn btn-sm btn-warning" title="Edit">
-                                        <i class="bi bi-pencil"></i> Edit
-                                    </a>
-                                    <a href="/employee/employeeDelete/{{ emp.id }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this employee?')" title="Delete">
-                                        <i class="bi bi-trash"></i> Delete
-                                    </a>
+                                    <a href="/employee/employeeDetail/{{ emp.id }}" class="btn btn-sm btn-info" title="View Details"><i class="bi bi-eye"></i> View</a>
+                                    <a href="/employee/employeeUpdate/{{ emp.id }}" class="btn btn-sm btn-warning" title="Edit"><i class="bi bi-pencil"></i> Edit</a>
+                                    <a href="/employee/employeeDelete/{{ emp.id }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this employee?')" title="Delete"><i class="bi bi-trash"></i> Delete</a>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -215,7 +190,7 @@
                             <!-- Previous Button -->
                             {% if pagination.has_prev %}
                                 <li class="page-item">
-                                    <a class="page-link" href="{{ url_for('employee.employee_list', page=pagination.prev_num, per_page=per_page, search=search_query, sort_by=sort_by, sort_order=sort_order, department=department_filter, min_salary=min_salary, max_salary=max_salary) }}">
+                                    <a class="page-link" href="{{ url_for('employee.employee_list', page=pagination.prev_num, per_page=per_page, search=search_query, sort_by=sort_by, sort_order=sort_order, department=department_filter, status=status_filter, min_salary=min_salary, max_salary=max_salary) }}">
                                         <i class="bi bi-chevron-left"></i> Previous
                                     </a>
                                 </li>
@@ -238,7 +213,7 @@
                                         </li>
                                     {% else %}
                                         <li class="page-item">
-                                            <a class="page-link" href="{{ url_for('employee.employee_list', page=page_num, per_page=per_page, search=search_query, sort_by=sort_by, sort_order=sort_order, department=department_filter, min_salary=min_salary, max_salary=max_salary) }}">
+                                            <a class="page-link" href="{{ url_for('employee.employee_list', page=page_num, per_page=per_page, search=search_query, sort_by=sort_by, sort_order=sort_order, department=department_filter, status=status_filter, min_salary=min_salary, max_salary=max_salary) }}">
                                                 {{ page_num }}
                                             </a>
                                         </li>
@@ -253,7 +228,7 @@
                             <!-- Next Button -->
                             {% if pagination.has_next %}
                                 <li class="page-item">
-                                    <a class="page-link" href="{{ url_for('employee.employee_list', page=pagination.next_num, per_page=per_page, search=search_query, sort_by=sort_by, sort_order=sort_order, department=department_filter, min_salary=min_salary, max_salary=max_salary) }}">
+                                    <a class="page-link" href="{{ url_for('employee.employee_list', page=pagination.next_num, per_page=per_page, search=search_query, sort_by=sort_by, sort_order=sort_order, department=department_filter, status=status_filter, min_salary=min_salary, max_salary=max_salary) }}">
                                         Next <i class="bi bi-chevron-right"></i>
                                     </a>
                                 </li>
