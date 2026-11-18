@@ -3,7 +3,7 @@ class Config:
     SECRET_KEY = "sha256"
 
     SQLALCHEMY_DATABASE_URI = "mysql+pymysql://root:newpassword@localhost:3306/employee_db"
-    SQLALCHEMY_TRACK_MODIFICATION = False
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     APP_NAME = "Employee Management System"
     UPLOAD_FOLDER = "uploads"
