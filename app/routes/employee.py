@@ -1,5 +1,4 @@
 from functools import wraps
-
 from flask import Blueprint, request, redirect, url_for, render_template, session, flash
 from app.models.employee import Employee, LeaveRequest, AttendanceRecord, UpdateHistory
 from app.models import db
@@ -43,7 +42,6 @@ def login_required(view):
             return redirect(url_for('employee.employee_portal'))
         return view(*args, **kwargs)
     return wrapped
-
 
 def employee_login_required(view):
     @wraps(view)
